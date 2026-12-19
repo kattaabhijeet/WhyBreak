@@ -189,7 +189,10 @@ def _parse_numstat_commits(raw: bytes) -> list[_ParsedCommitMeta]:
             fields[3],
             _FIELD_SEP.join(fields[4:]),
         )
-        timestamp = datetime.fromisoformat(iso_time)
+        normalized_time = (
+            f"{iso_time[:-1]}+00:00" if iso_time.endswith(("Z", "z")) else iso_time
+        )
+        timestamp = datetime.fromisoformat(normalized_time)
         parents = tuple(p for p in parents_str.split(" ") if p)
         entries = tuple(_parse_numstat_stream(rest))
         commits.append(
@@ -412,6 +415,7 @@ def _collect_merge_conflict_changes(
         "-U0",
         "-M",
         "--no-ext-diff",
+        "--no-textconv",
         meta.commit_hash,
         check=False,
     )
@@ -481,6 +485,7 @@ def _collect_commit_changes(
         "-p",
         "-U0",
         "--no-ext-diff",
+        "--no-textconv",
         "--format=%x1eWHYBREAK_COMMIT:%H",
     )
     diffs_by_commit = _parse_commit_diffs(diff_proc.stdout)
@@ -617,7 +622,9 @@ def _collect_working_tree(repo: RepoInfo) -> list[Change]:
 
     diffs_by_file: dict[str, _ParsedFileDiff] = {}
     if entries:
-        diff_proc = _run_git(repo.root, "diff", "HEAD", "-U0", "-M", "--no-ext-diff")
+        diff_proc = _run_git(
+            repo.root, "diff", "HEAD", "-U0", "-M", "--no-ext-diff", "--no-textconv"
+        )
         diffs_by_file = _parse_unified_diff(diff_proc.stdout)
 
     seen_paths: set[str] = set()
