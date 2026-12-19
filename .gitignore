@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+.pytest_cache/
+.venv/
+venv/
+.whybreak_cache/
+whybreak-matcher-fix/
+whybreak-matcher-fix.zip
+

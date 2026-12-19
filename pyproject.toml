@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "whybreak"
+version = "0.1.0"
+description = "Lightweight, local-first CLI tool that ranks recent Git changes most likely to have caused a break."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "rich>=13.0",
+    "tomli>=2.0; python_version < '3.11'",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0,<9",
+]
+
+[project.scripts]
+whybreak = "whybreak.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["whybreak*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
