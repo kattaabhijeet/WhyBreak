@@ -51,21 +51,37 @@ Real output from running `whybreak --test test_payment_flow --top 2` on the demo
 whybreak (demo-repo) — top 2 of 2 recent changes | test=test_payment_flow
 
 #1 [0.52] billing/invoice.py  [M +1/-0]
-   Commit:  0eec3d9 by Alice (just now) — Refactor invoice unit calculation
+   Commit:  ae5a9cc by Alice (just now) — Refactor invoice unit calculation
    Why:     build_line_items is 2 hops from test_payment_flow, changed build_line_items(), used by 1 file (billing/orders.py), 1 commit ago
    Symbols: build_line_items()
    Affects: 1 (billing/orders.py)
-   Signals: recency=0.75 blast=0.25 size=0.13 fragility=0.00 relevance=0.65
-   Inspect: git show 0eec3d9 -- billing/invoice.py
+   Signals: recency=1 commit ago | blast=low (1 file) | size=small (1 line) | fragility=low (1 edit) | relevance=strong match
+   Inspect: git show ae5a9cc -- billing/invoice.py
 
 #2 [0.23] ui/views.py  [M +1/-1]
-   Commit:  e06a5b0 by Alice (just now) — Update storefront banner
+   Commit:  edac507 by Alice (just now) — Update storefront banner
    Why:     changed banner(), latest commit
    Symbols: banner()
    Affects: none
-   Signals: recency=0.88 blast=0.00 size=0.21 fragility=0.00 relevance=0.00
-   Inspect: git show e06a5b0 -- ui/views.py
+   Signals: recency=latest commit | blast=none (0 files) | size=small (2 lines) | fragility=low (1 edit) | relevance=none
+   Inspect: git show edac507 -- ui/views.py
 ```
+
+### Output Screenshots
+
+Sample runs on `pallets/click` (full set in [`output_screenshots/`](output_screenshots/)):
+
+**Default history ranking (`python -m whybreak.cli -n 20 --top 5`)**
+
+![Default ranking output on click](output_screenshots/Screenshot%202026-12-19%20222045.png)
+
+**Focusing on a specific test (`--test tests/test_options.py::test_show_envvar_empty`)**
+
+![Test-focused output on click](output_screenshots/Screenshot%202026-12-19%20222357.png)
+
+**Focusing on a test file (`--test tests/test_formatting.py`)**
+
+![Test-file output on click](output_screenshots/Screenshot%202026-12-19%20222515.png)
 
 ## Configuration (`.whybreak.toml`)
 

@@ -91,6 +91,9 @@ def test_terminal_report_shows_top_suspects_reasons_and_commands(
     assert "Symbols:" in captured.out
     assert "Affects:" in captured.out
     assert "Signals:" in captured.out
+    assert "files)" in captured.out
+    assert "lines)" in captured.out
+    assert "edits)" in captured.out
     assert f"git show {c2[:7]} -- orders.py" in captured.out
     assert "git diff HEAD -- api.py" in captured.out
 

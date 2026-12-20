@@ -80,17 +80,84 @@ def _format_dependents_line(suspect: Suspect) -> str:
     return f"{len(deps)} ({preview})"
 
 
+def _recency_label(suspect: Suspect) -> str:
+    ch = suspect.impact.change
+    if ch.is_working_tree:
+        return "uncommitted"
+    for reason in suspect.reasons:
+        if reason in ("latest commit", "1 commit ago") or reason.endswith(" commits ago"):
+            return reason
+    if ch.commit_index == 0:
+        return "latest commit"
+    if ch.commit_index == 1:
+        return "1 commit ago"
+    return f"{ch.commit_index} commits ago"
+
+
+def _blast_label(suspect: Suspect) -> str:
+    dep_count = len(suspect.impact.all_dependents)
+    if dep_count == 0:
+        return "none (0 files)"
+    unit = "file" if dep_count == 1 else "files"
+    if dep_count <= 2:
+        level = "low"
+    elif dep_count <= 7:
+        level = "medium"
+    else:
+        level = "high"
+    return f"{level} ({dep_count} {unit})"
+
+
+def _size_label(suspect: Suspect) -> str:
+    ch = suspect.impact.change
+    if ch.is_binary:
+        return "binary"
+    churn = ch.total_churn
+    if churn == 0:
+        return "0 lines"
+    unit = "line" if churn == 1 else "lines"
+    if churn <= 15:
+        level = "small"
+    elif churn <= 60:
+        level = "medium"
+    else:
+        level = "large"
+    return f"{level} ({churn} {unit})"
+
+
+def _fragility_label(suspect: Suspect) -> str:
+    touches = suspect.past_commits_touching_file
+    unit = "edit" if touches == 1 else "edits"
+    if touches <= 1:
+        level = "low"
+    elif touches <= 3:
+        level = "moderate"
+    else:
+        level = "high"
+    return f"{level} ({touches} {unit})"
+
+
+def _relevance_label(suspect: Suspect) -> str:
+    score = suspect.match.score
+    if score >= 0.90:
+        return "direct match"
+    if score >= 0.60:
+        return "strong match"
+    if score > 0.0:
+        return "partial match"
+    return "none"
+
+
 def _format_signals_line(suspect: Suspect, *, relevance_active: bool) -> str:
-    sig = suspect.signals
     parts = [
-        f"recency={sig.recency:.2f}",
-        f"blast={sig.blast_radius:.2f}",
-        f"size={sig.size:.2f}",
-        f"fragility={sig.fragility:.2f}",
+        f"recency={_recency_label(suspect)}",
+        f"blast={_blast_label(suspect)}",
+        f"size={_size_label(suspect)}",
+        f"fragility={_fragility_label(suspect)}",
     ]
     if relevance_active:
-        parts.append(f"relevance={sig.relevance:.2f}")
-    return " ".join(parts)
+        parts.append(f"relevance={_relevance_label(suspect)}")
+    return " | ".join(parts)
 
 
 def _summarize_error_preview(error_text: str) -> str:
